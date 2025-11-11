@@ -245,6 +245,19 @@ export default function AdminDealsPage() {
                       Party A: {contact.partyA}
                       {contact.partyB && ` • Party B: ${contact.partyB}`}
                     </div>
+                    {(contact.partyAContact || contact.partyBContact) && (
+                      <div className="text-xs text-muted-foreground">
+                        {contact.partyAContact && (
+                          <div>Party A Contact: <span className="font-mono">{contact.partyAContact}</span></div>
+                        )}
+                        {contact.partyBContact && (
+                          <div>Party B Contact: <span className="font-mono">{contact.partyBContact}</span></div>
+                        )}
+                      </div>
+                    )}
+                    {contact.requesterMessage && (
+                      <div className="text-xs text-muted-foreground italic truncate max-w-md">Message: {contact.requesterMessage}</div>
+                    )}
                     <div className="text-xs text-muted-foreground">
                       Assigned: {new Date(contact.assignedAt || contact.createdAt).toLocaleString()}
                     </div>

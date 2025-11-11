@@ -115,6 +115,8 @@ export default function ContactOrderOwnerModal({
       // New flow: notify Admins instead of order owner
       await axios.post(`${process.env.NEXT_PUBLIC_SERVER_API || "http://localhost:1340"}/api/v1/contacts`, {
         orderId: order.id,
+        contactInfo: data.contactInfo,
+        message: data.message,
       });
       toast.success("Contact request sent successfully!", {
         description: "Success!",

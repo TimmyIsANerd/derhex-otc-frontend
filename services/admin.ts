@@ -262,6 +262,11 @@ export type ContactRequest = {
   orderId: string;
   partyA: string;
   partyB?: string;
+  partyAContact?: string;
+  partyBContact?: string;
+  partyAContactMethod?: string;
+  partyBContactMethod?: string;
+  requesterMessage?: string;
   assignedAdminId?: string;
   assignedAt?: string;
   status: 'pending' | 'assigned' | 'closed';
@@ -661,6 +666,29 @@ export async function adminStartTelegramLinkSession(): Promise<{ success: boolea
       const { data } = await axios.post(`${API_BASE_URL}/api/admin/telegram/link-session`);
       return data as { success: boolean; code: string; expiresAt: number; deepLink?: string };
     });
+  } catch (error) {
+    handleServiceError(error);
+  }
+}
+
+// Password reset flows
+export async function adminForgotPassword(username: string): Promise<{ success: boolean }>{
+  try {
+    return await withRetry(async () => {
+      const { data } = await axios.post(`${API_BASE_URL}/api/admin/password/forgot`, { username });
+      return data as { success: boolean };
+    }, 1);
+  } catch (error) {
+    handleServiceError(error);
+  }
+}
+
+export async function adminResetPassword(params: { username: string; token: string; newPassword: string }): Promise<{ success: boolean }>{
+  try {
+    return await withRetry(async () => {
+      const { data } = await axios.post(`${API_BASE_URL}/api/admin/password/reset`, params);
+      return data as { success: boolean };
+    }, 1);
   } catch (error) {
     handleServiceError(error);
   }

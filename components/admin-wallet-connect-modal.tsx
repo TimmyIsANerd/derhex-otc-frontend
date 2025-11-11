@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useConnect, useAccount } from "wagmi";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { FaWallet, FaSpinner, FaCheck } from "react-icons/fa";
+import { FaWallet, FaSpinner, FaCheck, FaEthereum, FaLink } from "react-icons/fa";
 import { toast } from "sonner";
 import { adminLinkWallet } from "@/services/admin";
 
@@ -12,6 +12,56 @@ export default function AdminWalletConnectModal({ isOpen, onClose, onLinked }: {
   const { isConnected, address } = useAccount();
   const [isLinking, setIsLinking] = useState(false);
   const [isLinked, setIsLinked] = useState(false);
+
+  const getWalletName = (connectorId: string) => {
+    switch (connectorId) {
+      case "metaMask":
+      case "metaMaskSDK":
+        return "MetaMask"
+      case "coinbaseWallet":
+      case "coinbaseWalletSDK":
+        return "Coinbase Wallet"
+      case "walletConnect":
+        return "WalletConnect"
+      case "com.brave.wallet":
+        return "Brave Wallet"
+      case "com.trustwallet.app":
+        return "Trust Wallet"
+      case "io.metamask":
+        return "MetaMask"
+      case "com.coinbase.wallet":
+        return "Coinbase Wallet"
+      default:
+        if (connectorId.includes('.')) {
+          const parts = connectorId.split('.')
+          const name = parts[parts.length - 1]
+          const formatted = name.charAt(0).toUpperCase() + name.slice(1)
+          return formatted.toLowerCase().includes('wallet') ? formatted : `${formatted} Wallet`
+        }
+        return connectorId
+    }
+  }
+
+  const getWalletIcon = (connectorId: string) => {
+    switch (connectorId) {
+      case "metaMask":
+      case "metaMaskSDK":
+      case "io.metamask":
+        return <FaEthereum className="text-orange-500" />
+      case "coinbaseWallet":
+      case "coinbaseWalletSDK":
+      case "com.coinbase.wallet":
+        return <FaWallet className="text-blue-500" />
+      case "walletConnect":
+        return <FaLink className="text-blue-400" />
+      case "com.brave.wallet":
+        return <FaWallet className="text-orange-600" />
+      case "com.trustwallet.app":
+        return <FaWallet className="text-blue-600" />
+      default:
+        return <FaWallet className="text-gray-400" />
+    }
+  }
 
   const handleLinkWallet = async () => {
     if (!address) return;
@@ -56,7 +106,9 @@ export default function AdminWalletConnectModal({ isOpen, onClose, onLinked }: {
                     onClick={() => connect({ connector: c })}
                     className="flex items-center justify-center gap-2 rounded bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-500 disabled:opacity-60"
                   >
-                    {isPending && <FaSpinner className="animate-spin" />}<FaWallet /> Connect with {c.name}
+                    {isPending && <FaSpinner className="animate-spin" />}
+                    {getWalletIcon(c.id)}
+                    Connect with {getWalletName(c.id)}
                   </button>
                 ))}
               </div>

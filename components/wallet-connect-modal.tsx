@@ -76,25 +76,53 @@ export default function WalletConnectModal({ isOpen, onClose, onConnect }: Walle
   const getWalletIcon = (connectorId: string) => {
     switch (connectorId) {
       case "metaMask":
-        return <FaEthereum className="text-orange-500" /> // Using Ethereum icon for MetaMask
+      case "metaMaskSDK":
+      case "io.metamask":
+        return <FaEthereum className="text-orange-500" />
       case "coinbaseWallet":
-        return <FaWallet className="text-blue-500" /> // Generic wallet icon for Coinbase
+      case "coinbaseWalletSDK":
+      case "com.coinbase.wallet":
+        return <FaWallet className="text-blue-500" />
       case "walletConnect":
-        return <FaLink className="text-blue-400" /> // Link icon for WalletConnect
+        return <FaLink className="text-blue-400" />
+      case "com.brave.wallet":
+        return <FaWallet className="text-orange-600" />
+      case "com.trustwallet.app":
+        return <FaWallet className="text-blue-600" />
       default:
-        return <FaWallet /> // Fallback generic wallet icon
+        return <FaWallet className="text-gray-400" />
     }
   }
 
   const getWalletName = (connectorId: string) => {
+    // Handle common wallet IDs
     switch (connectorId) {
       case "metaMask":
+      case "metaMaskSDK":
         return "MetaMask"
       case "coinbaseWallet":
-        return "Coinbase" // Changed from "Coinbase Wallet"
+      case "coinbaseWalletSDK":
+        return "Coinbase Wallet"
       case "walletConnect":
         return "WalletConnect"
+      case "com.brave.wallet":
+        return "Brave Wallet"
+      case "com.trustwallet.app":
+        return "Trust Wallet"
+      case "io.metamask":
+        return "MetaMask"
+      case "com.coinbase.wallet":
+        return "Coinbase Wallet"
       default:
+        // Try to extract a readable name from the connector ID
+        // e.g., "com.brave.wallet" -> "Brave Wallet"
+        if (connectorId.includes('.')) {
+          const parts = connectorId.split('.')
+          const name = parts[parts.length - 1]
+          // Capitalize first letter and add "Wallet" if not present
+          const formatted = name.charAt(0).toUpperCase() + name.slice(1)
+          return formatted.toLowerCase().includes('wallet') ? formatted : `${formatted} Wallet`
+        }
         return connectorId
     }
   }
@@ -288,9 +316,12 @@ export default function WalletConnectModal({ isOpen, onClose, onConnect }: Walle
                   <div className="flex-1 text-left">
                     <div className="text-white font-space-grotesk font-semibold">{getWalletName(connector.id)}</div>
                     <div className="text-gray-400 text-sm font-space-grotesk">
-                      {connector.id === "metaMask" && "Connect using MetaMask browser extension"}
-                      {connector.id === "coinbaseWallet" && "Connect using Coinbase Wallet"}
+                      {(connector.id === "metaMask" || connector.id === "metaMaskSDK" || connector.id === "io.metamask") && "Connect using MetaMask browser extension"}
+                      {(connector.id === "coinbaseWallet" || connector.id === "coinbaseWalletSDK" || connector.id === "com.coinbase.wallet") && "Connect using Coinbase Wallet"}
                       {connector.id === "walletConnect" && "Connect using WalletConnect protocol"}
+                      {connector.id === "com.brave.wallet" && "Connect using Brave browser wallet"}
+                      {connector.id === "com.trustwallet.app" && "Connect using Trust Wallet"}
+                      {!["metaMask", "metaMaskSDK", "io.metamask", "coinbaseWallet", "coinbaseWalletSDK", "com.coinbase.wallet", "walletConnect", "com.brave.wallet", "com.trustwallet.app"].includes(connector.id) && `Connect using ${getWalletName(connector.id)}`}
                     </div>
                   </div>
                   {(isConnecting || isPending) && (
