@@ -271,9 +271,11 @@ export default function DealsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900/10 to-gray-900">
+      <div className="container mx-auto px-6 py-8">
+        <div className="space-y-6">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-space-grotesk text-3xl text-white mb-2">My Deals</h2>
           <p className="text-sm text-gray-400">
@@ -495,6 +497,8 @@ export default function DealsPage() {
           )}
         </TabsContent>
       </Tabs>
+        </div>
+      </div>
     </div>
   );
 }

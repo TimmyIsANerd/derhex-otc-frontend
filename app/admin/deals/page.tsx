@@ -21,9 +21,8 @@ import {
   Loader2
 } from "lucide-react"
 // Removed CreateDealModal import - now using dedicated page
-import { adminListContacts, adminGetMe, type ContactRequest, type AdminMe } from "@/services/admin"
+import { adminListContacts, adminGetMe, adminGetDealDetails, adminGetAllDeals, type ContactRequest, type AdminMe } from "@/services/admin"
 import { toast } from "sonner"
-import { adminGetAllDeals } from "@/services/admin"
 
 interface DealListItem {
   contractAddress: string
@@ -91,20 +90,44 @@ export default function AdminDealsPage() {
         }))
       
       // Map subgraph-derived "my deals" to DealListItem
-      const dealsFromSubgraph: DealListItem[] = (myDeals?.deals || []).map((d: any) => ({
-        contractAddress: d.contractAddress,
-        orderId: d.id || d.orderId || 'Unknown',
-        status: (d.onChainStatus || 'CREATED') as DealListItem['status'],
-        seller: 'Unknown',
-        buyer: d.counterpartyAddress || 'Unknown',
-        assetName: 'Unknown Asset',
-        orderType: 'Unknown',
-        createdAt: d.date || new Date().toISOString(),
-        dealCreatedBy: undefined as any,
-        // carry chainId so explorer links can pick correct network
-        // (type-cast via any at link site)
-        ...(d.chainId ? { chainId: d.chainId } : {}),
-      }))
+      // The subgraph already has seller and buyer addresses
+      const dealsFromSubgraph: DealListItem[] = await Promise.all(
+        (myDeals?.deals || []).map(async (d: any) => {
+          // Use seller and buyer from subgraph data directly
+          let seller = d.seller || 'Unknown';
+          let buyer = d.buyer || d.counterpartyAddress || 'Unknown';
+          let assetName = 'Unknown Asset';
+          let orderType = 'Unknown';
+          
+          // Only fetch additional details if we need asset name/order type
+          if (d.orderId && d.orderId !== 'Unknown') {
+            try {
+              const details = await adminGetDealDetails(d.contractAddress);
+              if (details?.data?.orderData) {
+                assetName = details.data.orderData.assetName || assetName;
+                orderType = details.data.orderData.orderType || orderType;
+              }
+            } catch (e) {
+              console.warn(`Failed to fetch details for ${d.contractAddress}:`, e);
+            }
+          }
+          
+          return {
+            contractAddress: d.contractAddress,
+            orderId: d.id || d.orderId || 'Unknown',
+            status: (d.onChainStatus || 'CREATED') as DealListItem['status'],
+            seller,
+            buyer,
+            assetName,
+            orderType,
+            createdAt: d.date || new Date().toISOString(),
+            dealCreatedBy: undefined as any,
+            // carry chainId so explorer links can pick correct network
+            // (type-cast via any at link site)
+            ...(d.chainId ? { chainId: d.chainId } : {}),
+          };
+        })
+      )
 
       // Merge and de-duplicate by contractAddress (prefer subgraph status if both)
       const byAddr = new Map<string, DealListItem>()
@@ -289,15 +312,27 @@ export default function AdminDealsPage() {
                           <StatusIcon className="h-3 w-3 mr-1" />
                           {statusInfo.label}
                         </Badge>
-                        {deal.assetName && (
+                        {deal.assetName && deal.assetName !== 'Unknown Asset' && (
                           <Badge variant="secondary">{deal.assetName}</Badge>
                         )}
                       </div>
                       
-                      <div className="text-sm text-muted-foreground">
-                        <div>Contract: <code className="text-xs">{deal.contractAddress}</code></div>
-                        <div>Seller: <code className="text-xs">{deal.seller}</code></div>
-                        <div>Buyer: <code className="text-xs">{deal.buyer}</code></div>
+                      <div className="text-sm space-y-1">
+                        <div className="text-muted-foreground">
+                          Contract: <code className="text-xs bg-muted px-1 py-0.5 rounded">{deal.contractAddress}</code>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-muted-foreground">Seller:</span>
+                          <code className="text-xs bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded font-mono">
+                            {deal.seller.startsWith('0x') ? `${deal.seller.slice(0, 6)}...${deal.seller.slice(-4)}` : deal.seller}
+                          </code>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-muted-foreground">Buyer:</span>
+                          <code className="text-xs bg-green-500/10 text-green-400 px-2 py-0.5 rounded font-mono">
+                            {deal.buyer.startsWith('0x') ? `${deal.buyer.slice(0, 6)}...${deal.buyer.slice(-4)}` : deal.buyer}
+                          </code>
+                        </div>
                       </div>
                       
                       <div className="text-xs text-muted-foreground">

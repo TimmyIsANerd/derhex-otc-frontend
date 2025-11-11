@@ -407,11 +407,15 @@ const onCall = async (fn: 'adminFinalize' | 'release' | 'adminApproveVesting' | 
             </div>
             <div className="p-3 rounded-lg bg-gray-900/50">
               <p className="text-xs text-gray-500 mb-1">Fee Collector</p>
-                    <p className="text-xs text-white font-mono break-all">{snap.feeCollector || '—'}</p>
+              <p className="text-xs text-white font-mono break-all">
+                {snap.feeCollector && snap.feeCollector !== '0x0000000000000000000000000000000000000000' 
+                  ? snap.feeCollector 
+                  : '—'}
+              </p>
             </div>
             <div className="p-3 rounded-lg bg-gray-900/50">
               <p className="text-xs text-gray-500 mb-1">Platform Fee</p>
-                    <p className="text-sm text-white">{Number(snap.feeBps || 0) / 100}%</p>
+              <p className="text-sm text-white">{(Number(snap.feeBps || 0) / 10000).toFixed(2)}%</p>
             </div>
                {snap.stakingContract && snap.stakingContract !== '0x0000000000000000000000000000000000000000' && (
               <>
